@@ -1,0 +1,781 @@
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f6f3;
+      --black:#0e0e0e;
+      --gold:#febd02;
+      --card:#ffffff;
+      --text:#111;
+      --muted:#6b6b6b;
+      --line:#e7e7e7;
+      --blue:#0a65d8;
+      --radius:16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:"Space Grotesk", system-ui, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-20% -10% auto -10%;
+      height:340px;
+      background:
+        radial-gradient(40% 60% at 15% 20%, #fff2c2 0%, rgba(255,242,194,0) 70%),
+        radial-gradient(45% 80% at 85% 10%, #dcefff 0%, rgba(220,239,255,0) 70%);
+      z-index:-1;
+      pointer-events:none;
+    }
+
+    .container{ max-width:1180px; margin:0 auto; padding:0 16px; }
+
+    .hero{
+      background:var(--black);
+      padding:18px 0 22px;
+      border-bottom:2px solid var(--gold);
+    }
+    .brand{ display:flex; align-items:center; gap:14px; }
+    .brand img{ width:54px; height:54px; border-radius:12px; background:#111; padding:8px; }
+    .brandTitle{ color:#fff; font-size:20px; font-weight:700; margin:0; }
+    .brandSub{ color:#d7d7d7; font-size:12px; margin-top:4px; }
+
+    .toolbarWrap{ background:#fff; padding:18px 0; border-bottom:1px solid var(--line); }
+    .toolbar{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-end; }
+    .control-group{ display:flex; flex-direction:column; gap:6px; min-width:280px; }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      margin:18px 0;
+      border:1px solid #ededed;
+      box-shadow:0 8px 22px rgba(0,0,0,.04);
+    }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px; }
+    h1{ margin:0; font-size:28px; }
+    h2{ margin: 0 0 14px 0; font-size:18px; }
+    label{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.02em;
+      margin-bottom:6px;
+      display:block;
+    }
+
+    /* --- CAMBIO 1: FORZAR MAYUSCULAS VISUALMENTE --- */
+    input, select, textarea{
+      width:100%;
+      padding:12px 14px;
+      border-radius:999px;
+      border:1px solid #d9d9d9;
+      font-size:14px;
+      box-sizing:border-box;
+      background:#fff;
+      text-transform: uppercase;
+      outline:none;
+    }
+    textarea{
+      min-height:110px;
+      border-radius:14px;
+      resize:vertical;
+    }
+    input:focus, select:focus, textarea:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(254,189,2,.2); }
+
+    .hint{ font-size:12px; color:#777; margin-top:4px; }
+    .actions{ display:flex; align-items:center; gap:12px; flex-wrap: wrap; }
+    button.primary{ background:#111; color:#fff; padding:12px 22px; border-radius:999px; border:none; font-size:14px; cursor:pointer; font-weight:700; }
+    button.ops{ background:#0a65d8; color:#fff; padding:12px 22px; border-radius:999px; border:none; font-size:14px; cursor:pointer; font-weight:700; }
+    button.hire{ background:#0a7a2f; color:#fff; padding:12px 22px; border-radius:999px; border:none; font-size:14px; cursor:pointer; font-weight:700; }
+    button[disabled]{ opacity:.45; cursor:not-allowed; }
+
+    .statusPill{
+      margin-left:auto;
+      background:#f7f7f7;
+      border:1px solid #e6e6e6;
+      color:#555;
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:12px;
+      min-width:180px;
+      text-align:center;
+    }
+
+    .muted{ color:#666; font-size:12px; }
+    .ok{ color:#0a7a2f; font-weight:600; white-space:pre-wrap; }
+    .err{ color:#b00020; white-space:pre-wrap; }
+
+    @media (max-width:980px){
+      .row{ grid-template-columns: 1fr; }
+      .toolbar{ align-items:stretch; }
+      .statusPill{ margin-left:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hero">
+    <div class="container">
+      <div class="brand">
+        <img src="https://lh3.googleusercontent.com/d/15C8g58ZGwOFNGUQrDXZ0h60pn3-vnH9q" alt="Logo Activos" onerror="this.onerror=null;this.src='https://via.placeholder.com/150x70?text=Logo+Activos';">
+        <div>
+          <h1 class="brandTitle">Nachito Contratador</h1>
+          <div class="brandSub">Validacion + Alta (Operaciones / RRHH)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbarWrap">
+    <div class="container">
+      <div class="toolbar">
+        <div class="control-group">
+          <label>Documento de identidad (columna F)</label>
+          <select id="solicitud"></select>
+          <div class="hint">Selecciona el documento. Se cargara automaticamente Ciudad + datos.</div>
+        </div>
+        <div id="status" class="statusPill">Listo.</div>
+      </div>
+    </div>
+  </div>
+
+  <input type="hidden" id="marcaTemporal">
+  <input type="hidden" id="correoRespondiente">
+  <input type="hidden" id="origen">
+  <input type="hidden" id="canContratar">
+
+  <input type="hidden" id="dniAnverso">
+  <input type="hidden" id="dniReverso">
+  <input type="hidden" id="titularidadBancaria">
+  <input type="hidden" id="resolucionNss">
+  <input type="hidden" id="resolucionDiscapacidad">
+
+  <div class="container">
+
+  <div class="card">
+    <h2>1) Datos del trabajador</h2>
+    <div class="row">
+      <div><label>Nombre completo *</label><input id="nombre"></div>
+      <div><label>Apellidos completos *</label><input id="apellido"></div>
+
+      <div><label>Documento de Identidad *</label><input id="documento"></div>
+      
+      <div>
+        <label>Fecha caducidad documento</label>
+        <input id="docVencimiento" type="text" placeholder="DD-MM-AAAA" maxlength="10" oninput="formatDateInput(this)">
+      </div>
+
+      <div>
+        <label>Fecha de nacimiento</label>
+        <input id="fechaNacimiento" type="text" placeholder="DD-MM-AAAA" maxlength="10" oninput="formatDateInput(this)">
+      </div>
+
+      <div><label>Dirección de residencia</label><input id="direccion"></div>
+
+      <div><label>Grado de discapacidad</label><input id="discapacidad"></div>
+      
+      <div><label>Teléfono móvil *</label><input id="telefono" oninput="formatPhoneInput(this)" placeholder="600-11 22 33"></div>
+      
+      <div><label>Email notificación</label><input id="emailNotif" type="email" placeholder="ejemplo@email.com"></div>
+      <div><label>Nivel formativo</label><input id="nivelFormativo"></div>
+
+      <div><label>Nº Seguridad Social</label><input id="nss"></div>
+      
+      <div><label>Entidad bancaria (pago nómina)</label><input id="banco" oninput="onlyLettersInput(this)"></div>
+      
+      <div><label>Nº cuenta (pago nómina)</label><input id="cuenta" oninput="formatIBANInput(this)" placeholder="ES0012345678901234567890" maxlength="24"></div>
+      
+      <div><label>Estado civil</label><input id="estadoCivil"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2) Identificación del Rider (a completar por Operaciones)</h2>
+    <div class="row">
+      <div>
+        <label>RIDER_ID *</label>
+        <input id="rider_id" oninput="onlyNumbersInput(this)" placeholder="Solo números">
+       </div>
+
+      <div>
+        <label>Código de Activo *</label>
+        <input id="codigo_activo" oninput="onlyNumbersInput(this)" placeholder="Solo números">
+     </div>
+
+      <div>
+        <label>Vehículo *</label>
+        <select id="vehiculo">
+          <option value="">Selecciona...</option>
+          <option>Moto</option>
+          <option>Bici</option>
+          <option>Coche</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Color (opcional)</label>
+        <select id="color">
+          <option value="">(opcional)</option>
+          <option>Azul</option>
+          <option>Rojo</option>
+          <option>Morado</option>
+          <option>Verde</option>
+          <option>Blanco</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label>Observaciones (horario particular - OP)</label>
+      <textarea id="obsHorario" placeholder="Introduzca si ha acordado un horario particular"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4) A cumplimentar por RRHH</h2>
+    <div class="row">
+      <div>
+        <label>Horas de Contrato *</label>
+        <select id="horas">
+          <option value="">Selecciona...</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="36">36</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Fecha Inicio *</label>
+        <input id="fechaInicio" type="text" placeholder="DD-MM-AAAA" maxlength="10" oninput="formatDateInput(this)">
+       </div>
+
+      <div><label>Sueldo (€) *</label><input id="sueldo" placeholder="1500€ / 1.500,50€"></div>
+      <div>
+        <label>Periodo de prueba</label>
+        <select id="pprueba">
+          <option value="">Selecciona...</option>
+          <option>30 días</option>
+          <option>60 días</option>
+          <option>90 días</option>
+          <option>No aplica</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label>Observaciones (RRHH)</label>
+      <textarea id="observaciones" placeholder="Solo observaciones..."></textarea>
+    </div>
+  </div>
+
+   <div class="card">
+     <h2>Archivos del formulario</h2>
+      <div style="display:grid; gap:10px;">
+        <div><b>DNI anverso:</b> <a id="linkDniAnverso" target="_blank" rel="noopener">(vacío)</a></div>
+        <div><b>DNI reverso:</b> <a id="linkDniReverso" target="_blank" rel="noopener">(vacío)</a></div>
+        <div><b>Titularidad bancaria:</b> <a id="linkTitularidad" target="_blank" rel="noopener">(vacío)</a></div>
+        <div><b>Resolución NSS:</b> <a id="linkNss" target="_blank" rel="noopener">(vacío)</a></div>
+        <div><b>Resolución discapacidad:</b> <a id="linkDiscapacidad" target="_blank" rel="noopener">(vacío)</a></div>
+     </div>
+   </div>
+
+  <div class="card">
+    <h2>Ciudad + datos obligatorios NóminaSOL</h2>
+    <div class="row">
+      <div>
+        <label>Ciudad NóminaSOL</label>
+        <select id="ciudad"></select>
+        <div class="hint">Autocompleta CP/Municipio/Provincia/CCAA/País/Prefijo desde CAT_CIUDADES_NOMINASOL.</div>
+      </div>
+      <div></div>
+
+      <div><label>Código Postal (O_CodigoPostal)</label><input id="O_CodigoPostal" readonly></div>
+      <div><label>Municipio (P_Municipio)</label><input id="P_Municipio" readonly></div>
+
+      <div><label>Provincia (Q_Provincia)</label><input id="Q_Provincia" readonly></div>
+      <div><label>Comunidad Autónoma (R_ComunidadAutonoma)</label><input id="R_ComunidadAutonoma" readonly></div>
+
+      <div><label>País (S_Pais)</label><input id="S_Pais" readonly></div>
+      <div><label>Prefijo Teléfono (T_PrefijoTelefono)</label><input id="T_PrefijoTelefono" readonly></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="ops" onclick="guardarOperaciones()">Guardar datos de Operaciones</button>
+    <button class="primary" onclick="guardarRRHH()">Guardar datos de RRHH</button>
+    <button class="hire" id="btnContratar" onclick="contratar()" disabled>Contratar</button>
+  </div>
+  <div id="msg" style="margin-top:12px;"></div>
+
+  </div>
+
+<script>
+  const PREFILL_ROW = Number("<?= prefillRow ?>") || 0;
+
+  // --- FUNCIONES DE FECHAS Y FORMATOS (NECESARIAS PARA DD-MM-AAAA) ---
+  
+  // 1. Formato visual: 12122023 -> 12-12-2023
+  function formatDateInput(input) {
+    let val = input.value.replace(/\D/g, ''); 
+    let formatted = '';
+    if (val.length > 0) formatted += val.substring(0, 2);
+    if (val.length > 2) formatted += '-' + val.substring(2, 4);
+    if (val.length > 4) formatted += '-' + val.substring(4, 8);
+    input.value = formatted;
+  }
+
+  // 2. Convierte string "DD-MM-AAAA" a objeto Date real
+  function parseDMY(str) {
+    if (!str || str.length !== 10) return null;
+    const partes = str.split('-'); // [DD, MM, AAAA]
+    const dia = parseInt(partes[0], 10);
+    const mes = parseInt(partes[1], 10) - 1; 
+    const anio = parseInt(partes[2], 10);
+    const fecha = new Date(anio, mes, dia);
+    if (fecha.getFullYear() === anio && fecha.getMonth() === mes && fecha.getDate() === dia) {
+      return fecha;
+    }
+    return null;
+  }
+
+  // 3. Backend (ISO/Date) -> Visual (DD-MM-AAAA)
+  function toVisualDate(val) {
+    if (!val) return '';
+    let d = new Date(val);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n) => n < 10 ? '0' + n : n;
+    return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`;
+  }
+
+  // 4. Visual (DD-MM-AAAA) -> Backend (YYYY-MM-DD)
+  function toBackendDate(str) {
+     const d = parseDMY(str);
+     if (!d) return '';
+     const pad = (n) => n < 10 ? '0' + n : n;
+     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  // --- FUNCIONES DE FORMATO INPUTS ---
+  function formatPhoneInput(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 9);
+    let formatted = '';
+    if (val.length > 0) formatted += val.substring(0, 3);
+    if (val.length > 3) formatted += '-' + val.substring(3, 5);
+    if (val.length > 5) formatted += ' ' + val.substring(5, 7);
+    if (val.length > 7) formatted += ' ' + val.substring(7, 9);
+    input.value = formatted;
+  }
+  function onlyNumbersInput(input) { input.value = input.value.replace(/\D/g, ''); }
+  function formatIBANInput(input) { input.value = input.value.toUpperCase().replace(/\s/g, ''); }
+  function onlyLettersInput(input) { input.value = input.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, ''); }
+
+  // --- FUNCIONES LÓGICAS ---
+
+  function setLink_(id, url){
+    const a = document.getElementById(id);
+    const u = (url || '').trim();
+    if (!u){
+      a.textContent = '(vacío)';
+      a.removeAttribute('href');
+      a.style.pointerEvents = 'none';
+      a.style.color = '#777';
+      return;
+    }
+    a.href = u;
+    a.textContent = 'Abrir archivo';
+    a.style.pointerEvents = 'auto';
+    a.style.color = '';
+  }
+
+  function renderArchivos_(){
+    setLink_('linkDniAnverso', document.getElementById('dniAnverso').value);
+    setLink_('linkDniReverso', document.getElementById('dniReverso').value);
+    setLink_('linkTitularidad', document.getElementById('titularidadBancaria').value);
+    setLink_('linkNss', document.getElementById('resolucionNss').value);
+    setLink_('linkDiscapacidad', document.getElementById('resolucionDiscapacidad').value);
+  }
+
+  function showOk(t){ document.getElementById('msg').innerHTML = `<div class="ok">${t}</div>`; }
+  function showError(err){
+    document.getElementById('msg').innerHTML = `<div class="err">${(err && err.message) ? err.message : err}</div>`;
+  }
+
+  function normalizeEuro(v){
+    if(!v) return null;
+    let s = String(v).trim().replace(/€/g,'').replace(/\s+/g,'');
+    if (s.includes(',')) s = s.replace(/\./g,'').replace(',', '.');
+    if (!s.includes(',') && s.includes('.')) { if (!/^\d+\.\d{1,2}$/.test(s)) s = s.replace(/\./g,''); }
+    const n = Number(s);
+    return (Number.isFinite(n) && n>0) ? Math.round(n*100)/100 : null;
+  }
+
+  function setContratarUI_(enabled){
+    const btn = document.getElementById('btnContratar');
+    btn.disabled = !enabled;
+    document.getElementById('canContratar').value = enabled ? "1" : "0";
+    btn.style.opacity = enabled ? "1" : "0.45";
+  }
+
+  function refreshEstadoContratacionByDocumento_(doc){
+    const documento = (doc || '').trim();
+    if (!documento) return;
+    google.script.run
+      .withSuccessHandler(function(st){
+        const puede = !!(st && (st.puedeContratar ?? st.canContratar));
+        setContratarUI_(puede);
+      })
+      .withFailureHandler(function(){})
+      .getEstadoValidacionRolesByDocumento(documento);
+  }
+
+  function loadCities(){
+    google.script.run.withSuccessHandler(function(cities){
+      const sel = document.getElementById('ciudad');
+      if (!cities || !cities.length) {
+        sel.innerHTML = `<option value="">(sin catálogo)</option>`;
+        return;
+      }
+      sel.innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.addEventListener('change', refreshCityData);
+    }).withFailureHandler(showError).listCitySheets();
+  }
+
+  function refreshCityData(){
+    const city = document.getElementById('ciudad').value;
+    if (!city) return;
+    google.script.run.withSuccessHandler(function(res){
+      const d = (res && res.data) ? res.data : {};
+      document.getElementById('O_CodigoPostal').value = d.O_CodigoPostal || '';
+      document.getElementById('P_Municipio').value = d.P_Municipio || '';
+      document.getElementById('Q_Provincia').value = d.Q_Provincia || '';
+      document.getElementById('R_ComunidadAutonoma').value = d.R_ComunidadAutonoma || '';
+      document.getElementById('S_Pais').value = d.S_Pais || '';
+      document.getElementById('T_PrefijoTelefono').value = d.T_PrefijoTelefono || '';
+    }).withFailureHandler(showError).getCityNominaData(city);
+  }
+
+  function loadSolicitudes(){
+    google.script.run.withSuccessHandler(function(items){
+      const sel = document.getElementById('solicitud');
+      if (!items || !items.length) {
+        sel.innerHTML = `<option value="">(sin respuestas)</option>`;
+        return;
+      }
+      sel.innerHTML = items.map(it => `<option value="${it.row}">${it.label}</option>`).join('');
+
+      sel.addEventListener('change', function(){
+        const r = Number(sel.value);
+        if (r) loadSolicitudRow(r);
+      });
+
+      const target = (PREFILL_ROW && PREFILL_ROW >= 2) ? PREFILL_ROW : items[0].row;
+      sel.value = String(target);
+      loadSolicitudRow(target);
+
+    }).withFailureHandler(showError).listSolicitudes(200);
+  }
+
+  function loadSolicitudRow(row){
+    google.script.run
+      .withSuccessHandler(function(res){
+        document.getElementById('origen').value = res.origen || '';
+
+        const puede = !!(res.puedeContratar ?? res.canContratar);
+        setContratarUI_(puede);
+
+        document.getElementById('marcaTemporal').value = res.marcaTemporal || '';
+        document.getElementById('correoRespondiente').value = res.correoRespondiente || '';
+
+        document.getElementById('nombre').value = res.nombre || '';
+        document.getElementById('apellido').value = res.apellido || '';
+        document.getElementById('documento').value = res.documento || '';
+        
+        // FECHAS VISUALES
+        document.getElementById('docVencimiento').value = toVisualDate(res.docVencimiento);
+        document.getElementById('fechaNacimiento').value = toVisualDate(res.fechaNacimiento);
+        
+        document.getElementById('direccion').value = res.direccion || '';
+        document.getElementById('discapacidad').value = res.discapacidad || '';
+        document.getElementById('telefono').value = res.telefono || '';
+        document.getElementById('emailNotif').value = res.emailNotif || '';
+        document.getElementById('nivelFormativo').value = res.nivelFormativo || '';
+
+        document.getElementById('nss').value = res.nss || '';
+        document.getElementById('banco').value = res.banco || '';
+        document.getElementById('cuenta').value = res.cuenta || '';
+        document.getElementById('estadoCivil').value = res.estadoCivil || '';
+
+        document.getElementById('rider_id').value = res.rider_id || '';
+        document.getElementById('codigo_activo').value = res.codigo_activo || '';
+        document.getElementById('vehiculo').value = res.vehiculo || '';
+        document.getElementById('color').value = res.color || '';
+        document.getElementById('obsHorario').value = res.obsHorario || '';
+
+        document.getElementById('horas').value = res.horas || '';
+        document.getElementById('fechaInicio').value = toVisualDate(res.fechaInicio);
+        document.getElementById('sueldo').value = res.sueldo || '';
+        document.getElementById('pprueba').value = res.pprueba || '';
+        document.getElementById('observaciones').value = res.observaciones || '';
+
+        const citySel = document.getElementById('ciudad');
+        const cityVal = (res.ciudadNominaSol || res.ciudad || '').trim();
+        if (cityVal) {
+          const exists = Array.from(citySel.options).some(o => o.value === cityVal);
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = cityVal; opt.textContent = cityVal;
+            citySel.appendChild(opt);
+          }
+          citySel.value = cityVal;
+          refreshCityData();
+        }
+
+        if (res.O_CodigoPostal) document.getElementById('O_CodigoPostal').value = res.O_CodigoPostal;
+        if (res.P_Municipio) document.getElementById('P_Municipio').value = res.P_Municipio;
+        if (res.Q_Provincia) document.getElementById('Q_Provincia').value = res.Q_Provincia;
+        if (res.R_ComunidadAutonoma) document.getElementById('R_ComunidadAutonoma').value = res.R_ComunidadAutonoma;
+        if (res.S_Pais) document.getElementById('S_Pais').value = res.S_Pais;
+        if (res.T_PrefijoTelefono) document.getElementById('T_PrefijoTelefono').value = res.T_PrefijoTelefono;
+
+        showOk(`✅ Cargado: ${res.documento || '(sin documento)'}\nOrigen: ${res.origen || '-'}\nContratar habilitado: ${puede ? 'SI' : 'NO'}`);
+
+        refreshEstadoContratacionByDocumento_(res.documento);
+
+        // ARCHIVOS
+        document.getElementById('dniAnverso').value = res.dniAnverso || '';
+        document.getElementById('dniReverso').value = res.dniReverso || '';
+        document.getElementById('titularidadBancaria').value = res.titularidadBancaria || '';
+        document.getElementById('resolucionNss').value = res.resolucionNss || '';
+        document.getElementById('resolucionDiscapacidad').value = res.resolucionDiscapacidad || '';
+        renderArchivos_(); 
+
+      })
+      .withFailureHandler(showError)
+      .getSolicitudByRow(row);
+  }
+
+  function validarTrabajador_(){
+    if (!document.getElementById('nombre').value.trim()) return "Nombre completo es obligatorio.";
+    if (!document.getElementById('apellido').value.trim()) return "Apellidos completos es obligatorio.";
+    if (!document.getElementById('documento').value.trim()) return "Documento de Identidad es obligatorio.";
+
+    const telLimpio = document.getElementById('telefono').value.replace(/\D/g, '');
+    if (!telLimpio) return "Teléfono móvil es obligatorio.";
+    if (telLimpio.length !== 9) return "El teléfono debe tener 9 dígitos.";
+
+    const email = document.getElementById('emailNotif').value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Email incorrecto.";
+
+    const banco = document.getElementById('banco').value.trim();
+    if (banco && /[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/.test(banco)) return "Entidad Bancaria solo letras.";
+
+    const cuenta = document.getElementById('cuenta').value.trim();
+    if (cuenta && !/^ES\d{20}$/.test(cuenta)) return "Cuenta debe ser ES + 20 dígitos.";
+
+    // Validacion Edad con formato visual
+    const fechaNacStr = document.getElementById('fechaNacimiento').value;
+    if (!fechaNacStr) return "La fecha de nacimiento es obligatoria.";
+    const fechaNac = parseDMY(fechaNacStr);
+    if (!fechaNac) return "Fecha nacimiento inválida (DD-MM-AAAA).";
+
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - fechaNac.getFullYear();
+    if (hoy.getMonth() < fechaNac.getMonth() || (hoy.getMonth()===fechaNac.getMonth() && hoy.getDate() < fechaNac.getDate())) {
+      edad--;
+    }
+    if (edad < 18) return `ERROR: Menor de edad (${edad} años).`;
+
+    return "";
+  }
+
+  function validarOperaciones_(){
+    const riderId = document.getElementById('rider_id').value.trim();
+    if (!riderId) return "RIDER_ID obligatorio.";
+    if (!/^\d+$/.test(riderId)) return "RIDER_ID solo números.";
+
+    const codActivo = document.getElementById('codigo_activo').value.trim();
+    if (!codActivo) return "Código de Activo obligatorio.";
+    if (!/^\d+$/.test(codActivo)) return "Código de Activo solo números.";
+
+    if (!document.getElementById('vehiculo').value.trim()) return "Vehículo es obligatorio.";
+    return "";
+  }
+
+ function validarRRHH_(){
+    if (!document.getElementById('horas').value) return "Horas de Contrato obligatorio.";
+    
+    const fechaInicioStr = document.getElementById('fechaInicio').value;
+    if (!fechaInicioStr) return "Fecha Inicio obligatoria.";
+    const fInicio = parseDMY(fechaInicioStr);
+    if (!fInicio) return "Fecha Inicio inválida (DD-MM-AAAA).";
+    
+    if (normalizeEuro(document.getElementById('sueldo').value.trim()) === null) return "Sueldo inválido.";
+
+    // Caducidad > Inicio
+    const vencimientoStr = document.getElementById('docVencimiento').value;
+    if (vencimientoStr) {
+      const fVencimiento = parseDMY(vencimientoStr);
+      if (!fVencimiento) return "Fecha caducidad documento inválida.";
+      if (fVencimiento <= fInicio) return "ERROR: El documento caduca antes (o el mismo día) del inicio contrato.";
+    } 
+    return "";
+  }
+
+  // --- CAMBIO 2: FUNCIÓN HELPER PARA MAYÚSCULAS ---
+  function getUpper(id) {
+    // Obtiene el valor y lo convierte a mayúsculas
+    const el = document.getElementById(id);
+    return el ? el.value.trim().toUpperCase() : '';
+  }
+
+  function buildPayload_(accion){
+    // Nota: Usamos getUpper() para todos los campos de texto
+    return {
+      accion,
+      marcaTemporal: document.getElementById('marcaTemporal').value,
+      correoRespondiente: document.getElementById('correoRespondiente').value,
+
+      ciudad: document.getElementById('ciudad').value, // Select, lo dejamos tal cual o mayusculas si prefieres
+      
+      // AQUI CONVERTIMOS A MAYUSCULAS
+      nombre: getUpper('nombre'),
+      apellido: getUpper('apellido'),
+      documento: getUpper('documento'),
+      
+      docVencimiento: toBackendDate(document.getElementById('docVencimiento').value),
+      fechaNacimiento: toBackendDate(document.getElementById('fechaNacimiento').value),
+      
+      direccion: getUpper('direccion'),
+      discapacidad: getUpper('discapacidad'),
+      telefono: document.getElementById('telefono').value.trim(), // Teléfonos no tienen mayúsculas
+      emailNotif: getUpper('emailNotif'), // Email en mayúsculas según petición
+      nivelFormativo: getUpper('nivelFormativo'),
+      nss: getUpper('nss'),
+      banco: getUpper('banco'),
+      cuenta: getUpper('cuenta'),
+      estadoCivil: getUpper('estadoCivil'),
+
+      dniAnverso: document.getElementById('dniAnverso').value, // LINKS NO SE TOCAN
+      dniReverso: document.getElementById('dniReverso').value,
+      titularidadBancaria: document.getElementById('titularidadBancaria').value,
+      resolucionNss: document.getElementById('resolucionNss').value,
+      resolucionDiscapacidad: document.getElementById('resolucionDiscapacidad').value,
+
+      rider_id: document.getElementById('rider_id').value.trim(),
+      codigo_activo: document.getElementById('codigo_activo').value.trim(),
+      vehiculo: getUpper('vehiculo'),
+      color: getUpper('color'),
+      obsHorario: getUpper('obsHorario'),
+
+      horas: document.getElementById('horas').value,
+      fechaInicio: toBackendDate(document.getElementById('fechaInicio').value),
+      sueldo: document.getElementById('sueldo').value.trim(),
+      pprueba: document.getElementById('pprueba').value,
+      observaciones: getUpper('observaciones'),
+
+      ciudadNominaSol: document.getElementById('ciudad').value,
+      O_CodigoPostal: document.getElementById('O_CodigoPostal').value,
+      P_Municipio: getUpper('P_Municipio'),
+      Q_Provincia: getUpper('Q_Provincia'),
+      R_ComunidadAutonoma: getUpper('R_ComunidadAutonoma'),
+      S_Pais: getUpper('S_Pais'),
+      T_PrefijoTelefono: document.getElementById('T_PrefijoTelefono').value
+    };
+  }
+
+
+function callSubmit_(payload){
+    document.getElementById('status').textContent = 'Guardando...';
+    document.getElementById('msg').innerHTML = '';
+    
+    google.script.run
+      .withSuccessHandler(function(res){
+        document.getElementById('status').textContent = '';
+
+        // CASO 1: Guardar RRHH u OPERACIONES
+        if (payload.accion === "RRHH" || payload.accion === "OPERACIONES") {
+          const puede = !!(res && (res.puedeContratar ?? res.canContratar));
+          setContratarUI_(puede);
+          const rrhh = res.rrhh_ap ? "OK" : "FALTA";
+          const ops  = res.ops_aq ? "OK" : "FALTA";
+          
+          showOk(`✅ Guardado.\nEstatus: ${res.estatus}\nFila validación: ${res.row}\nValidación: RRHH(${rrhh}) / OP(${ops})`);
+          refreshEstadoContratacionByDocumento_(document.getElementById('documento').value);
+          return;
+        }
+
+        // CASO 2: CONTRATAR (Aquí es donde quieres el cambio)
+        if (payload.accion === "CONTRATAR") {
+          let mensajeFinal = `✅ CONTRATADO.\nEstatus: ${res.estatus}`;
+          
+          // Si tenemos información de la exportación (fila destino en ciudad)
+          if (res.exportInfo) {
+             mensajeFinal += `\n\n📍 Destino: Pestaña "${res.exportInfo.destinoSheet}"`;
+             mensajeFinal += `\n🔢 Fila insertada: ${res.exportInfo.destinoRow}`;
+          } else {
+             // Por si fallara algo, mostramos la de validación
+             mensajeFinal += `\nFila validación: ${res.row}`;
+          }
+
+          showOk(mensajeFinal);
+          setContratarUI_(false);
+          return;
+        }
+
+        // CASO 3: Otros
+        showOk(`✅ Guardado.\nEstatus: ${res.estatus}`);
+      })
+      .withFailureHandler(function(err){
+        document.getElementById('status').textContent = '';
+        showError(err);
+      })
+      .submitAlta(payload);
+  }
+
+
+  function guardarOperaciones(){
+    const errT = validarTrabajador_();
+    if (errT) return showError(errT);
+    const errOp = validarOperaciones_();
+    if (errOp) return showError(errOp);
+    callSubmit_(buildPayload_("OPERACIONES"));
+  }
+
+  function guardarRRHH(){
+    const errT = validarTrabajador_();
+    if (errT) return showError(errT);
+    const errR = validarRRHH_();
+    if (errR) return showError(errR);
+    callSubmit_(buildPayload_("RRHH"));
+  }
+
+  function contratar(){
+    const can = document.getElementById('canContratar').value === "1";
+    if (!can) return showError("No se puede contratar: faltan validaciones obligatorias.");
+    const errT = validarTrabajador_();
+    if (errT) return showError(errT);
+    const errOp = validarOperaciones_();
+    if (errOp) return showError(errOp);
+    const errR = validarRRHH_();
+    if (errR) return showError(errR);
+    callSubmit_(buildPayload_("CONTRATAR"));
+  }
+
+  // INIT
+  loadCities();
+  loadSolicitudes();
+</script>
+
+</body>
+</html>
